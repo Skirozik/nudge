@@ -4,7 +4,7 @@
 
 # nudge
 
-[nudgebuddy.net](https://nudgebuddy.net) · live · 35 users
+[nudgebuddy.net](https://nudgebuddy.net) · live · 55 users
 
 an ai assistant that lives in imessage. text it an assignment, it schedules the reminder and follows up until you've done it. i built it for people with adhd, and then for gsu and georgia tech students trying to get into full classes.
 
@@ -74,7 +74,7 @@ typescript, next.js 15, postgres on neon with prisma, bullmq on upstash redis, b
 
 serverless functions die after each request, so a delayed reminder can't just sleep. a next.js route handles the webhook and a separate always-on worker consumes the queue and fires reminders on time, with recovery on boot so nothing is lost if the worker restarts.
 
-a text going out twice is the bug i spent the most time on. duplicates can come from three places at once (serverless retries, bullmq retries, two watcher ticks overlapping), so each send has to win an atomic database claim that rolls back if the send fails, pass a redis set nx check keyed on the message guid, and carry a deterministic bullmq job id. the claude agent runs a tool-use loop across 15 tools, keeps a 20-message rolling history, and pushes any assignment reminder that would land overnight to 9am in your own timezone.
+a text going out twice is the bug i spent the most time on. duplicates can come from serverless retries, bullmq retries or two watcher ticks overlapping, so each send has to win an atomic database claim that rolls back if the send fails, pass a redis set nx check keyed on the message guid, and carry a deterministic bullmq job id. the claude agent runs a tool-use loop across 16 tools, keeps a 20-message rolling history, and pushes any assignment reminder that would land overnight to 9am in your own timezone.
 
 ---
 
